@@ -1,111 +1,367 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset = "UTF-8">
-    <title> Start Stop Fun</title>
-    </head>
-    <body>
-        <button id = "Start1">Start1</button>
-        <button id = "Stop1">Stop1</button>
-        <input id = "Modulator1" type="range" min="0" max="1000" step="10" value="0.0"><label id="Modulator1">Modulator_1</label>
-        <input id = "Index1" type="range" min="0" max="100" step="1" value="0.0"><label id="Index1">Index_1</label>
-         <script>
- 
-const ctx = new AudioContext();
+  <head>
+    <meta charset="UTF-8" />
+    <title>Start Stop Fun</title>
+  </head>
 
-let osc1, mod, filterMod
-document.querySelector("#Start1").onclick = () =>
+  <body>
+    <button id="Start1">Start1</button>
+    <button id="Stop1">Stop1</button>
 
-{
- 
-//Set up Frequency Modulation Tone
-osc1 = new OscillatorNode(ctx);
-osc1.frequency.value = 220;
-osc1.type = "sine";
+    <input
+      id="Modulator1"
+      type="range"
+      min="0"
+      max="1000"
+      step="10"
+      value="440"
+    /><label id="ModulatorLabel1">Modulator_1</label>
 
-const osc1Gain = new GainNode(ctx);
-osc1Gain.gain.value = 0.1;
+    <input
+      id="Index1"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="44"
+    /><label id="IndexLabel1">Index_1</label>
 
+    <input
+      id="FilterSpeed1"
+      type="range"
+      min="0.1"
+      max="5"
+      step="0.5"
+      value="0.4"
+    />
+    <label id="FilterSpeedLabel1">FilterSpeed1</label>
 
+    <button id="Start2">Start2</button>
+    <button id="Stop2">Stop2</button>
 
+    <input
+      id="Modulator2"
+      type="range"
+      min="0"
+      max="1000"
+      step="10"
+      value="440"
+    /><label id="ModulatorLabel2">Modulator_2</label>
 
-mod = new OscillatorNode(ctx);
-mod.type = "sine"
-mod.frequency.value = 55; // modulator value
+    <input
+      id="Index2"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="55"
+    /><label id="IndexLabel2">Index_2</label>
 
-const modulatorGain = new GainNode(ctx);
-modulatorGain.gain.value = 4000; // Index or strength of harmonics
+    <input
+      id="FilterSpeed2"
+      type="range"
+      min="0.1"
+      max="5"
+      step="0.5"
+      value="0.5"
+    />
+    <label id="FilterSpeedLabel2">FilterSpeed2</label>
 
-//Set up Oscillating Filter
+    <button id="Start3">Start3</button>
+    <button id="Stop3">Stop3</button>
 
-const filter = new BiquadFilterNode(ctx);
-filter.type = "lowpass";
-filter.frequency.value = 1200;
-filter.Q.value = 20;
+    <input
+      id="Modulator3"
+      type="range"
+      min="0"
+      max="1000"
+      step="10"
+      value="440"
+    /><label id="ModulatorLabel3">Modulator_3</label>
 
-filterMod = new OscillatorNode(ctx);
-filterMod.frequency.value = 0.5;
-filterMod.type = "sine";
+    <input
+      id="Index3"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="66"
+    /><label id="IndexLabel3">Index_3</label>
 
-const filterModGain = new GainNode(ctx);
-filterModGain.gain.value = 1000
+    <input
+      id="FilterSpeed3"
+      type="range"
+      min="0.1"
+      max="5"
+      step="0.5"
+      value="0.6"
+    />
+    <label id="FilterSpeedLabel3">FilterSpeed3</label>
 
+    <script>
+      const ctx = new AudioContext();
 
-//connect everything up
+      let osc1, mod1, filterMod1;
+      let osc2, mod2, filterMod2;
+      let osc3, mod3, filterMod3;
 
-filterMod.connect(filterModGain);
-filterModGain.connect(filter.frequency)
+      document.querySelector("#Start1").onclick = async () => {
+        await ctx.resume();
 
-osc1.connect(osc1Gain);
+        //Set up Frequency Modulation Tone
+        osc1 = new OscillatorNode(ctx);
+        osc1.frequency.value = 220;
+        osc1.type = "sine";
 
-mod.connect(modulatorGain);
-modulatorGain.connect(osc1.frequency);
+        const osc1Gain = new GainNode(ctx);
+        osc1Gain.gain.value = 0.1;
 
+        mod1 = new OscillatorNode(ctx);
+        mod1.type = "sine";
+        mod1.frequency.value = 55; // modulator value
 
-osc1Gain.connect(filter);
-filter.connect(ctx.destination);
+        const modulatorGain1 = new GainNode(ctx);
+        modulatorGain1.gain.value = 0; // Index or strength of harmonics
 
-const slider1 = document.querySelector("#Modulator1");
+        //Set up Oscillating Filter
+
+        const filter1 = new BiquadFilterNode(ctx);
+        filter1.type = "lowpass";
+        filter1.frequency.value = 1200;
+        filter1.Q.value = 20;
+
+        filterMod1 = new OscillatorNode(ctx);
+        filterMod1.frequency.value = 0.5;
+        filterMod1.type = "sawtooth";
+
+        const filterModGain1 = new GainNode(ctx);
+        filterModGain1.gain.value = 1000;
+
+        //connect everything up
+
+        filterMod1.connect(filterModGain1);
+        filterModGain1.connect(filter1.frequency);
+
+        osc1.connect(osc1Gain);
+
+        mod1.connect(modulatorGain1);
+        modulatorGain1.connect(osc1.frequency);
+
+        osc1Gain.connect(filter1);
+        filter1.connect(ctx.destination);
+
+        const slider1 = document.querySelector("#Modulator1");
+
         slider1.addEventListener("input", () => {
-            ctx.resume();
-        modulatorGain.gain.value = Number(slider1.value);
-        document.querySelector("Modulator1").textContent = slider1.value;
+          ctx.resume();
+          modulatorGain1.gain.value = Number(slider1.value);
+          document.querySelector("#ModulatorLabel1").textContent =
+            slider1.value;
+        });
 
-});
-
- const slider2 = document.querySelector("#Index1");
+        const slider2 = document.querySelector("#Index1");
         slider2.addEventListener("input", () => {
-            ctx.resume();
-        mod.frequency.value = Number(slider2.value);
-        document.querySelector("Index1").textContent = slider2.value;
+          ctx.resume();
+          mod1.frequency.value = Number(slider2.value);
+          document.querySelector("#IndexLabel1").textContent = slider2.value;
+        });
 
-});
+        const slider3 = document.querySelector("#FilterSpeed1");
 
+        slider3.addEventListener("input", () => {
+          filterMod1.frequency.value = Number(slider3.value);
 
-osc1.start();
-mod.start();
-filterMod.start();
+          document.querySelector("#FilterSpeedLabel1").textContent =
+            slider3.value;
+        });
 
-}
+        osc1.start();
+        mod1.start();
+        filterMod1.start();
+      };
 
-document.querySelector("#Stop1").onclick = () =>
+      document.querySelector("#Stop1").onclick = () => {
+        if (osc1) {
+          osc1.stop();
+          mod1.stop();
+          filterMod1.stop();
 
-{
+          osc1 = null;
+        }
+      };
 
-osc1.stop();
-mod.stop();
-filterMod.stop();
+      //secondfm
 
-}
+      document.querySelector("#Start2").onclick = async () => {
+        await ctx.resume();
 
+        //Set up Frequency Modulation Tone
+        osc2 = new OscillatorNode(ctx);
+        osc2.frequency.value = 440;
+        osc2.type = "sine";
 
+        const osc2Gain = new GainNode(ctx);
+        osc2Gain.gain.value = 0.1;
 
-        
+        mod2 = new OscillatorNode(ctx);
+        mod2.type = "sine";
+        mod2.frequency.value = 55; // modulator value
 
+        const modulatorGain2 = new GainNode(ctx);
+        modulatorGain2.gain.value = 4000; // Index or strength of harmonics
 
+        //Set up Oscillating Filter
 
-</script>
+        const filter2 = new BiquadFilterNode(ctx);
+        filter2.type = "lowpass";
+        filter2.frequency.value = 1200;
+        filter2.Q.value = 20;
 
-</body>
+        filterMod2 = new OscillatorNode(ctx);
+        filterMod2.frequency.value = 0.5;
+        filterMod2.type = "square";
 
+        const filterModGain2 = new GainNode(ctx);
+        filterModGain2.gain.value = 1000;
+
+        //connect everything up
+
+        filterMod2.connect(filterModGain2);
+        filterModGain2.connect(filter2.frequency);
+
+        osc2.connect(osc2Gain);
+
+        mod2.connect(modulatorGain2);
+        modulatorGain2.connect(osc2.frequency);
+
+        osc2Gain.connect(filter2);
+        filter2.connect(ctx.destination);
+
+        const slider1 = document.querySelector("#Modulator2");
+
+        slider1.addEventListener("input", () => {
+          ctx.resume();
+          modulatorGain2.gain.value = Number(slider1.value);
+          document.querySelector("#ModulatorLabel2").textContent =
+            slider1.value;
+        });
+
+        const slider2 = document.querySelector("#Index2");
+
+        slider2.addEventListener("input", () => {
+          ctx.resume();
+          mod2.frequency.value = Number(slider2.value);
+          document.querySelector("#IndexLabel2").textContent = slider2.value;
+        });
+
+        const slider3 = document.querySelector("#FilterSpeed2");
+        slider3.addEventListener("input", () => {
+          filterMod2.frequency.value = Number(slider3.value);
+          document.querySelector("#FilterSpeedLabel2").textContent =
+            slider3.value;
+        });
+
+        osc2.start();
+        mod2.start();
+        filterMod2.start();
+      };
+
+      document.querySelector("#Stop2").onclick = () => {
+        if (osc2) {
+          osc2.stop();
+          mod2.stop();
+          filterMod2.stop();
+
+          osc2 = null;
+        }
+      };
+
+      //3rdfm
+
+      document.querySelector("#Start3").onclick = async () => {
+        await ctx.resume();
+
+        //Set up Frequency Modulation Tone
+        osc3 = new OscillatorNode(ctx);
+        osc3.frequency.value = 800;
+        osc3.type = "sine";
+
+        const osc3Gain = new GainNode(ctx);
+        osc3Gain.gain.value = 0.1;
+
+        mod3 = new OscillatorNode(ctx);
+        mod3.type = "sine";
+        mod3.frequency.value = 90; // modulator value
+
+        const modulatorGain3 = new GainNode(ctx);
+        modulatorGain3.gain.value = 4000; // Index or strength of harmonics
+
+        //Set up Oscillating Filter
+
+        const filter3 = new BiquadFilterNode(ctx);
+        filter3.type = "lowpass";
+        filter3.frequency.value = 1200;
+        filter3.Q.value = 20;
+
+        filterMod3 = new OscillatorNode(ctx);
+        filterMod3.frequency.value = 3;
+        filterMod3.type = "triangle";
+
+        const filterModGain3 = new GainNode(ctx);
+        filterModGain3.gain.value = 1000;
+
+        //connect everything up
+
+        filterMod3.connect(filterModGain3);
+        filterModGain3.connect(filter3.frequency);
+
+        osc3.connect(osc3Gain);
+
+        mod3.connect(modulatorGain3);
+        modulatorGain3.connect(osc3.frequency);
+
+        osc3Gain.connect(filter3);
+        filter3.connect(ctx.destination);
+
+        const slider1 = document.querySelector("#Modulator3");
+
+        slider1.addEventListener("input", () => {
+          ctx.resume();
+          modulatorGain3.gain.value = Number(slider1.value);
+          document.querySelector("#ModulatorLabel3").textContent =
+            slider1.value;
+        });
+
+        const slider2 = document.querySelector("#Index3");
+
+        slider2.addEventListener("input", () => {
+          ctx.resume();
+          mod3.frequency.value = Number(slider2.value);
+          document.querySelector("#IndexLabel3").textContent = slider2.value;
+        });
+
+        const slider3 = document.querySelector("#FilterSpeed3");
+        slider3.addEventListener("input", () => {
+          filterMod3.frequency.value = Number(slider3.value);
+          document.querySelector("#FilterSpeedLabel3").textContent =
+            slider3.value;
+        });
+
+        osc3.start();
+        mod3.start();
+        filterMod3.start();
+      };
+
+      document.querySelector("#Stop3").onclick = () => {
+        if (osc3) {
+          osc3.stop();
+          mod3.stop();
+          filterMod3.stop();
+
+          osc3 = null;
+        }
+      };
+    </script>
+  </body>
 </html>
